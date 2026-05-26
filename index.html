@@ -1,0 +1,407 @@
+# Тренажёр устного счёта для ОГЭ — Юлия Владимировна
+
+Скопируй весь код ниже в файл `index.html`.
+
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр устного счёта</title>
+
+<style>
+
+body{
+margin:0;
+padding:20px;
+font-family:Arial,sans-serif;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+box-sizing:border-box;
+}
+
+.container{
+width:100%;
+max-width:850px;
+background:rgba(0,0,0,0.45);
+padding:30px;
+border-radius:25px;
+box-shadow:0 10px 35px rgba(0,0,0,0.45);
+}
+
+h1{
+text-align:center;
+font-size:42px;
+margin:0;
+}
+
+.subtitle{
+text-align:center;
+font-size:22px;
+margin-top:10px;
+margin-bottom:25px;
+opacity:0.9;
+}
+
+.socials{
+display:flex;
+gap:14px;
+margin-bottom:25px;
+}
+
+.socials a{
+flex:1;
+text-align:center;
+padding:16px;
+border-radius:16px;
+font-size:20px;
+font-weight:bold;
+text-decoration:none;
+color:white;
+transition:0.2s;
+}
+
+.socials a:hover{
+transform:scale(1.03);
+}
+
+.vk{
+background:linear-gradient(135deg,#4C75A3,#6b95c8);
+}
+
+.max{
+background:linear-gradient(135deg,#ff6a00,#ff9a3c);
+}
+
+.top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:25px;
+font-size:20px;
+font-weight:bold;
+}
+
+.box{
+background:rgba(255,255,255,0.08);
+padding:30px;
+border-radius:24px;
+text-align:center;
+}
+
+.levels{
+display:flex;
+gap:12px;
+margin-bottom:25px;
+flex-wrap:wrap;
+}
+
+.levels button{
+flex:1;
+padding:14px;
+border:none;
+border-radius:14px;
+font-size:18px;
+font-weight:bold;
+cursor:pointer;
+background:#ffffff22;
+color:white;
+transition:0.2s;
+}
+
+.levels button:hover{
+transform:scale(1.03);
+background:#ffffff33;
+}
+
+.example{
+font-size:54px;
+font-weight:bold;
+margin:35px 0;
+}
+
+input{
+width:100%;
+padding:20px;
+border:none;
+border-radius:16px;
+font-size:32px;
+text-align:center;
+box-sizing:border-box;
+margin-bottom:20px;
+}
+
+.main-btn{
+width:100%;
+padding:22px;
+border:none;
+border-radius:18px;
+font-size:28px;
+font-weight:bold;
+cursor:pointer;
+background:linear-gradient(135deg,#00c853,#00ff95);
+color:white;
+transition:0.2s;
+}
+
+.main-btn:hover{
+transform:scale(1.03);
+}
+
+.result{
+margin-top:25px;
+padding:20px;
+border-radius:18px;
+font-size:34px;
+font-weight:bold;
+display:none;
+}
+
+.correct{
+background:rgba(0,255,150,0.2);
+border:2px solid #00ffb3;
+color:#00ffb3;
+}
+
+.wrong{
+background:rgba(255,80,80,0.2);
+border:2px solid #ff6b6b;
+color:#ff6b6b;
+}
+
+.final{
+font-size:34px;
+line-height:1.7;
+}
+
+@media(max-width:700px){
+
+.example{
+font-size:38px;
+}
+
+input{
+font-size:26px;
+}
+
+.main-btn{
+font-size:24px;
+}
+
+.top{
+flex-direction:column;
+gap:10px;
+}
+
+.socials{
+flex-direction:column;
+}
+
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Юлия Владимировна</h1>
+
+<div class="subtitle">
+Тренажёр устного счёта для ОГЭ
+</div>
+
+<div class="socials">
+<a class="vk" href="https://vk.ru/id711877188" target="_blank">
+VK Юлии Владимировны
+</a>
+
+<a class="max" href="https://max.ru/id501906671902_biz" target="_blank">
+MAX Юлии Владимировны
+</a>
+</div>
+
+<div class="top">
+<div id="progress">1 / 20</div>
+<div id="timer">⏱ 00:00</div>
+<div id="score">Баллы: 0</div>
+</div>
+
+<div class="box">
+
+<div class="levels">
+<button onclick="setLevel('easy')">Лёгкий</button>
+<button onclick="setLevel('medium')">Средний</button>
+<button onclick="setLevel('hard')">Сложный</button>
+</div>
+
+<div class="example" id="example"></div>
+
+<input type="number" id="answer" placeholder="Введите ответ">
+
+<button class="main-btn" onclick="checkAnswer()">
+ПРОВЕРИТЬ
+</button>
+
+<div id="result" class="result"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let level='easy';
+let currentAnswer=0;
+let score=0;
+let index=0;
+let maxTasks=20;
+let sec=0;
+
+function random(min,max){
+return Math.floor(Math.random()*(max-min+1))+min;
+}
+
+function setLevel(newLevel){
+level=newLevel;
+newTask();
+}
+
+function newTask(){
+
+let a,b,sign,text;
+
+if(level==='easy'){
+a=random(1,50);
+b=random(1,50);
+
+const ops=['+','-'];
+sign=ops[random(0,1)];
+}
+
+if(level==='medium'){
+a=random(10,150);
+b=random(2,20);
+
+const ops=['+','-','×'];
+sign=ops[random(0,2)];
+}
+
+if(level==='hard'){
+a=random(50,500);
+b=random(2,25);
+
+const ops=['+','-','×','÷'];
+sign=ops[random(0,3)];
+
+if(sign==='÷'){
+a=b*random(2,20);
+}
+}
+
+if(sign==='+') currentAnswer=a+b;
+if(sign==='-') currentAnswer=a-b;
+if(sign==='×') currentAnswer=a*b;
+if(sign==='÷') currentAnswer=a/b;
+
+text=`${a} ${sign} ${b}`;
+
+document.getElementById('example').innerText=text;
+document.getElementById('answer').value='';
+document.getElementById('answer').focus();
+
+document.getElementById('progress').innerText=`${index+1} / ${maxTasks}`;
+document.getElementById('score').innerText=`Баллы: ${score}`;
+
+document.getElementById('result').style.display='none';
+}
+
+function checkAnswer(){
+
+const user=Number(document.getElementById('answer').value);
+const result=document.getElementById('result');
+
+if(user===currentAnswer){
+score++;
+result.innerHTML='✔ ВЕРНО';
+result.className='result correct';
+}else{
+result.innerHTML=`✖ НЕВЕРНО<br>Правильный ответ: ${currentAnswer}`;
+result.className='result wrong';
+}
+
+result.style.display='block';
+
+setTimeout(()=>{
+
+index++;
+
+if(index>=maxTasks){
+finish();
+}else{
+newTask();
+}
+
+},2200);
+}
+
+function finish(){
+
+let percent=Math.round(score/maxTasks*100);
+let text='';
+
+if(percent>=90) text='🔥 Отличный результат!';
+else if(percent>=70) text='👏 Очень хорошо!';
+else if(percent>=50) text='👍 Неплохо, но можно лучше!';
+else text='📚 Нужно ещё потренироваться!';
+
+document.querySelector('.box').innerHTML=`
+<div class="final">
+🎉 Тренировка завершена!<br><br>
+✅ Правильных ответов: ${score} из ${maxTasks}<br>
+📊 Результат: ${percent}%<br><br>
+${text}
+</div>
+`;
+}
+
+setInterval(()=>{
+sec++;
+let m=Math.floor(sec/60);
+let s=sec%60;
+
+document.getElementById('timer').innerText=
+`⏱ ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+},1000);
+
+newTask();
+
+// Enter
+
+document.addEventListener('keydown',function(e){
+if(e.key==='Enter'){
+checkAnswer();
+}
+});
+
+</script>
+
+</body>
+</html>
+```
+
+## Как опубликовать
+
+1. Открой свой репозиторий на GitHub.
+2. Открой файл `index.html`.
+3. Нажми на карандаш ✏️.
+4. Удали старый код.
+5. Вставь новый код.
+6. Нажми `Commit changes`.
+7. Подожди 1–2 минуты.
+8. Обнови сайт.
